@@ -6,6 +6,10 @@ The Bosch Sensortec [BMI088](https://www.bosch-sensortec.com/bst/products/all_pr
 
 The BMI088 is a System in Package (SiP) combining an accelerometer and a gyro into a single package. The BMI088 supports I2C, up to 400 kHz, and SPI communication, up to 10 MHz. The accelerometer and gyro can be accessed individually, or their output data can be synchronized. The BMI088 also features programmable full scale ranges, output data rates, and interrupts.
 
+# What changed?
+
+- The nameing of certin enums and variables caused conflict with esp32 core and potentialy arduino macros/functions
+
 # Usage
 This library supports both I2C and SPI commmunication with the BMI088.
 
