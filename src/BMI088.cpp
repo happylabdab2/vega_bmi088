@@ -614,7 +614,7 @@ int Bmi088Accel::begin()
     // setting CS pin to output
     pinMode(_csPin,OUTPUT);
     digitalWrite(_csPin,HIGH);
-    _spibmi->spiSlaveSelect();
+    _spibmi->setHwCs(true);
     // begin SPI communication
     _spibmi->begin();
   } else {
@@ -1107,9 +1107,9 @@ void Bmi088Accel::softReset()
   delay(50);
   if (_useSPI) {
     digitalWrite(_csPin,LOW);
-    _spibmi->spiSlaveSelect();
+    _spibmi->setHwCs(true);
     digitalWrite(_csPin,HIGH);
-    _spibmi->spiSlaveDeselect();
+    _spibmi->setHwCs(false);
   }
 }
 
@@ -1143,11 +1143,11 @@ void Bmi088Accel::writeRegister(uint8_t subAddress, uint8_t data)
   if (_useSPI) {
     _spibmi->beginTransaction(SPISettings(SPI_CLOCK, MSBFIRST, SPI_MODE0)); // begin the transaction
     digitalWrite(_csPin,LOW); // select the chip
-    _spibmi->spiSlaveSelect();
+    _spibmi->setHwCs(true);
     _spibmi->transfer(subAddress & ~SPI_READ); // write the register address
     _spibmi->transfer(data); // write the data
     digitalWrite(_csPin,HIGH); // deselect the chip
-    _spibmi->spiSlaveDeselect();
+    _spibmi->setHwCs(false);
     _spibmi->endTransaction(); // end the transaction
   } else {
     _i2c->beginTransmission(_address); // open the device
@@ -1163,13 +1163,13 @@ void Bmi088Accel::writeRegisters(uint8_t subAddress, uint8_t count, const uint8_
   if (_useSPI) {
     _spibmi->beginTransaction(SPISettings(SPI_CLOCK, MSBFIRST, SPI_MODE0)); // begin the transaction
     digitalWrite(_csPin,LOW); // select the chip
-    _spibmi->spiSlaveSelect();
+    _spibmi->setHwCs(true);
     _spibmi->transfer(subAddress & ~SPI_READ); // write the register address
     for (uint8_t i = 0; i < count; i++) {
       _spibmi->transfer(data[i]); // write the data
     }
     digitalWrite(_csPin,HIGH); // deselect the chip
-    _spibmi->spiSlaveDeselect();
+    _spibmi->setHwCs(false);
     _spibmi->endTransaction(); // end the transaction
   } else {
     _i2c->beginTransmission(_address); // open the device
@@ -1187,7 +1187,7 @@ void Bmi088Accel::readRegisters(uint8_t subAddress, uint8_t count, uint8_t* dest
   if (_useSPI) {
     _spibmi->beginTransaction(SPISettings(SPI_CLOCK, MSBFIRST, SPI_MODE0)); // begin the transaction
     digitalWrite(_csPin,LOW); // select the chip
-    _spibmi->spiSlaveSelect();
+    _spibmi->setHwCs(true);
     _spibmi->transfer(subAddress | SPI_READ); // specify the starting register address
     dest[0] = _spibmi->transfer(0x00); // discard the first byte read
     // Serial.print("DE: ");
@@ -1198,7 +1198,7 @@ void Bmi088Accel::readRegisters(uint8_t subAddress, uint8_t count, uint8_t* dest
     // Serial.println(dest[i]);
     }
    // digitalWrite(_csPin,HIGH); // deselect the chip
-    _spibmi->spiSlaveDeselect();
+    _spibmi->setHwCs(false);
     _spibmi->endTransaction(); // end the transaction
   } else {
     _i2c->beginTransmission(_address); // open the device
@@ -1235,7 +1235,7 @@ int Bmi088Gyro::begin()
     pinMode(_csPin,OUTPUT);
     // setting CS pin high
     digitalWrite(_csPin,HIGH);
-    _spibmi->spiSlaveDeselect();
+    _spibmi->setHwCs(false);
     // begin SPI communication
     _spibmi->begin();
   } else {
@@ -1500,11 +1500,11 @@ void Bmi088Gyro::writeRegister(uint8_t subAddress, uint8_t data)
   if (_useSPI) {
     _spibmi->beginTransaction(SPISettings(SPI_CLOCK, MSBFIRST, SPI_MODE0)); // begin the transaction
     digitalWrite(_csPin,LOW); // select the chip
-    _spibmi->spiSlaveSelect();
+    _spibmi->setHwCs(true);
     _spibmi->transfer(subAddress & ~SPI_READ); // write the register address
     _spibmi->transfer(data); // write the data
     digitalWrite(_csPin,HIGH); // deselect the chip
-    _spibmi->spiSlaveDeselect();
+    _spibmi->setHwCs(false);
     _spibmi->endTransaction(); // end the transaction
   } else {
     _i2c->beginTransmission(_address); // open the device
@@ -1520,13 +1520,13 @@ void Bmi088Gyro::readRegisters(uint8_t subAddress, uint8_t count, uint8_t* dest)
   if (_useSPI) {
     _spibmi->beginTransaction(SPISettings(SPI_CLOCK, MSBFIRST, SPI_MODE0)); // begin the transaction
     digitalWrite(_csPin,LOW); // select the chip
-    _spibmi->spiSlaveSelect();
+    _spibmi->setHwCs(true);
     _spibmi->transfer(subAddress | SPI_READ); // specify the starting register address
     for (uint8_t i = 0; i < count; i++) {
       dest[i] = _spibmi->transfer(0x00); // read the data
     }
     digitalWrite(_csPin,HIGH); // deselect the chip
-    _spibmi->spiSlaveDeselect();
+    _spibmi->setHwCs(false);
     _spibmi->endTransaction(); // end the transaction
   } else {
     _i2c->beginTransmission(_address); // open the device
